@@ -1,0 +1,28 @@
+# Python build and cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Virtual environment
+.venv/
+
+# Secrets and local settings
+.env
+.claude/settings.local.json
+
+# macOS
+.DS_Store
+
+# Experiment output: checkpoints, logs and evaluation reports
+runs/
+wandb/
+temp/
+*.log
+*.pt
+*.safetensors
+
+# Downloaded Insurance dataset (CC BY-SA 4.0): not committed
+data/imr-appeals/
