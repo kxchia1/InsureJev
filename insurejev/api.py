@@ -1,8 +1,8 @@
 """Request shapes and their conversion into the model's internal record.
 
-Derived from `kev/kev/api.py` (Jared Palmer, Apache-2.0) — see NOTICE. MedJev
-vendors it so the package does not depend on the `kev/` checkout. Trimmed to what
-MedJev uses: the TypeSafe System One request shape, and `to_record`, which turns a
+Derived from `kev/kev/api.py` (Jared Palmer, Apache-2.0) — see NOTICE. InsureJev
+vendors the request conversion so the package does not depend on the `kev/` checkout.
+It retains the TypeSafe System One request shape and `to_record`, which turns a
 request into the `{state, questions: [{instr, options, label}]}` form `encode()`
 consumes.
 
@@ -51,14 +51,14 @@ Question = Union[Noul, Choice, Score]
 
 class Request(BaseModel):
     state: JSONContent
-    model: str = "medjev-latest"
+    model: str = "insurejev-latest"
     questions: dict[str, Question] = Field(min_length=1)
 
 
 def render(v: JSONContent, indent: int = 0) -> str:
     """Flatten str | object | array into the text the model sees, keeping field
-    names as labels. MedJev states are plain strings (`full_note`), but the
-    question criteria go through here too."""
+    names as labels. InsureJev states are plain strings, while question criteria
+    go through this renderer too."""
     pad = "  " * indent
     if v is None:
         return ""

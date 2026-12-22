@@ -1,13 +1,13 @@
 """Labelled requests on disk -> the internal records `encode()` consumes.
 
-Derived from `kev/kev/data.py` (Jared Palmer, Apache-2.0) — see NOTICE. MedJev
+Derived from `kev/kev/data.py` (Jared Palmer, Apache-2.0) — see NOTICE. InsureJev
 vendors the three functions it uses and drops the rest: upstream's dataset builders
 for Banking77/BoolQ/AG News/etc. pulled in `datasets` and a frozen-suite provenance
 system that a single-corpus, single-schema project has no use for.
 
 A **labelled request** is one JSON object per line:
 
-    {"state": "<full_note>",
+    {"state": "<appeal note text>",
      "questions": {"hospital_admission": {"type": "noul", "instructions": "...",
                                           "criteria": {...}, "label": true, "src": "..."}}}
 
@@ -31,14 +31,14 @@ def source_seed(seed, source):
     return int.from_bytes(hashlib.sha256(f"{seed}:{source}".encode()).digest()[:8], "big")
 
 
-def load_records(path, source="medjev"):
+def load_records(path, source="insurejev"):
     """Labelled requests from a JSONL file, one per line.
 
     Lines are split on "\\n" only. `str.splitlines()` also breaks on U+2028, U+2029
     and other separators that `json.dumps` leaves raw inside a string, which
     silently cuts a record in half — real notes in this corpus contain them, so this
     is not hypothetical (`build_dataset.jsonl_line` escapes them on write, and
-    `tests/test_medjev.py` guards both ends)."""
+    the repository tests guard both ends)."""
     records = []
     for n, line in enumerate(Path(path).read_text().split("\n")):
         if not line.strip():
@@ -84,11 +84,11 @@ def materialize(req):
 
 
 def permute_choice_options(req, rng):
-    """Shuffle the option order of every `choice` question. This is MedJev's only
+    """Shuffle the option order of every `choice` question. This is InsureJev's
     augmentation.
 
     Upstream also injects "none of the above" options and irrelevant distractors to
-    teach open-world Choice. MedJev's `choice` vocabularies are closed and identical
+    teach open-world Choice. InsureJev's `choice` vocabularies are closed and identical
     at serving time, so an injected option could only teach an answer that is never
     correct. Shuffling is what keeps the answers order-robust.
 

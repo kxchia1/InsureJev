@@ -1,7 +1,7 @@
 [project]
 name = "insurejev"
 version = "0.1.0"
-description = "Fine-tune a Qwen3.5 decision model on insurance appeal decisions (based on kev, MedJev)"
+description = "Fine-tune a Qwen3.5 decision model on insurance appeal records"
 requires-python = ">=3.12"
 
 dependencies = [

@@ -1,6 +1,6 @@
-"""Load a trained MedJev checkpoint for evaluation or serving.
+"""Load a trained InsureJev checkpoint for evaluation or serving.
 
-Derived from `kev/kev/evaluate.py` (Jared Palmer, Apache-2.0) — see NOTICE. MedJev
+Derived from `kev/kev/evaluate.py` (Jared Palmer, Apache-2.0) — see NOTICE. InsureJev
 vendors the loader and drops upstream's `KEV_*` environment knobs in favour of
 explicit arguments.
 

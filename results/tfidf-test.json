@@ -1,0 +1,44 @@
+{
+  "baseline": "tfidf_logistic_regression",
+  "train": "data/imr-appeals/jsonl/train.jsonl",
+  "split": "test",
+  "records": 9723,
+  "questions": 19446,
+  "micro_accuracy": 0.8363,
+  "macro_accuracy_over_questions": 0.8363,
+  "majority_micro": 0.6607,
+  "by_question": {
+    "appeal_type": {
+      "n": 9723,
+      "accuracy": 0.9209,
+      "majority_class": 0.7833,
+      "majority_label": "Medical Necessity",
+      "train_majority_fraction": 0.7694,
+      "lift_over_majority": 0.1376,
+      "macro_f1": 0.8274,
+      "ece": 0.0053,
+      "vocabulary": 100000
+    },
+    "decision": {
+      "n": 9723,
+      "accuracy": 0.7516,
+      "majority_class": 0.5381,
+      "majority_label": "false",
+      "train_majority_fraction": 0.5356,
+      "lift_over_majority": 0.2135,
+      "macro_f1": 0.749,
+      "ece": 0.0152,
+      "vocabulary": 100000
+    }
+  },
+  "settings": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "max_features": 100000,
+    "sublinear_tf": true,
+    "classifier": "LogisticRegression(C=4.0, max_iter=2000, random_state=0)"
+  }
+}

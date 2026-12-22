@@ -1,5 +1,5 @@
-"""Fine-tune Qwen3.5-0.8B-Base into MedJev: a LoRA adapter and a pointer head over
-a frozen backbone, no text generation, on the MedJev clinical-variable dataset.
+"""Fine-tune Qwen3.5-0.8B-Base into InsureJev: a LoRA adapter and a pointer head
+over a frozen backbone, with no text generation, on insurance appeal records.
 
     # single GPU
     python -m insurejev.train --out runs/insurejev-0.8b
@@ -8,27 +8,26 @@ a frozen backbone, no text generation, on the MedJev clinical-variable dataset.
     torchrun --nproc_per_node=3 -m insurejev.train --out runs/insurejev-0.8b --accum 3
 
 The architecture and training format come from kev (see NOTICE), vendored into
-`insurejev.model` / `insurejev.records`. What MedJev does differently, and why:
+`insurejev.model` / `insurejev.records`. InsureJev-specific choices include:
 
 * **State budget.** `insurejev.model.MAX_STATE` is 2048, not upstream's 384. Notes have a
   median of ~670 tokens and 384 costs 2.7 micro points; see `docs/state_budget.md`
   for the measured sweep behind the current value.
-* **No suite machinery.** One source, one fixed 11-question schema, so the
+* **No suite machinery.** One source and a fixed appeal-question schema, so the
   frozen-suite provenance, holdout sources, eval-only guards and source mixing
   are all dropped.
 * **Augmentation is permutation only.** Upstream injects "none of the above" options
-  and distractors to teach open-world Choice. MedJev's Choice questions are a
+  and distractors to teach open-world Choice. InsureJev's Choice questions are a
   closed, fixed vocabulary that is identical at serving time, so an injected
   option would only teach an answer the model must never give. Option order is
   still shuffled every epoch — that is what keeps Choice order-robust.
-* **Question subsampling.** The backbone is hybrid (12 Gated DeltaNet layers),
+* **Question subsampling.** The backbone may be hybrid, so
   so each question runs as its own row with the state repeated
-  (`forward_rows_batch`). Cost is therefore `questions x state tokens`, and with
-  ~9 questions per record the state dominates everything. `--questions_per_record`
+  (`forward_rows_batch`). Cost is therefore `questions x state tokens`. `--questions_per_record`
   trains on a random subset per record per epoch, so an epoch costs
   proportionally less while every question is still seen across epochs.
-* **Class weighting.** Several MedJev variables are skewed (`follow_up_planned`
-  is 10.6% positive). `--class_weight balanced` reweights each question's
+* **Class weighting.** Appeal labels may be skewed. `--class_weight balanced`
+  reweights each question's
   classes by inverse frequency, which buys macro-F1 at a small cost in accuracy.
 * **Data parallelism.** Ranks hold identical replicas and each takes a disjoint
   shard of the records; gradients are averaged by hand at every optimizer step
@@ -137,10 +136,9 @@ def question_loss(z, q, dev, ord_w):
     ranked probability score, which is a proper scoring rule for ordered levels.
 
     Adapted from kev's trainer (see NOTICE). The RPS term penalises being wrong by
-    two levels more than being wrong by one, which plain cross-entropy does not:
-    `symptom_severity`, `treatment_response` and `diagnostic_workup_intensity` are
-    genuinely ordered, so it is on by default (`--ord_w 0.3`). Upstream's soft-target
-    branch is dropped — MedJev labels are always hard."""
+    two levels more than being wrong by one, which plain cross-entropy does not.
+    Ordered score questions use this term by default (`--ord_w 0.3`). Upstream's soft-target
+    branch is dropped — InsureJev labels are always hard."""
     y = torch.tensor([q["label"]], device=dev)
     loss = F.cross_entropy(z[None], y)
     if q["qtype"] == "score" and ord_w > 0:
@@ -284,7 +282,7 @@ def main():
                          "the state is re-run per question on this hybrid backbone, so this scales cost directly")
     ap.add_argument("--max_records", type=int, default=0, help="first N training records only (0 = all)")
     ap.add_argument("--ord_w", type=float, default=0.3,
-                    help="weight of the ranked probability score on score questions; MedJev's three score "
+                    help="weight of the ranked probability score on score questions; score "
                          "variables are genuinely ordered, so ordinal-aware loss is on by default")
     ap.add_argument("--class_weight", choices=["none", "balanced"], default="none")
     ap.add_argument("--save_every", type=int, default=0, help="also write an intermediate checkpoint every N optimizer steps (0 = off)")

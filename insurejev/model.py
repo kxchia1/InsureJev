@@ -1,14 +1,13 @@
 """The decision model: a frozen causal-LM backbone, a LoRA adapter, and a pointer
 head that scores each option against a `<decide>` position. No text generation.
 
-Derived from `kev/kev/model.py` (Jared Palmer, Apache-2.0) — see NOTICE. MedJev
+Derived from `kev/kev/model.py` (Jared Palmer, Apache-2.0) — see NOTICE. InsureJev
 vendors it so the package stands alone. Two deliberate differences from upstream:
 
-* `MAX_STATE` is 2048, not 384. Clinical notes are median ~670 tokens and 384
+* `MAX_STATE` is 2048, not 384. Appeal notes are median ~670 tokens and 384
   costs 2.7 micro points; `docs/state_budget.md` has the measured sweep.
-* The Apple-Silicon paths are gone. MedJev requires CUDA — flash-linear-attention's
-  Gated DeltaNet kernels are Triton-only — so the MPS shape-bucketing and the
-  `eager` attention fallback that upstream needs are dead weight here.
+* Both CUDA and Apple-Silicon execution are supported. On devices without the
+  optimized DeltaNet kernels, Transformers falls back to a slower reference path.
 
 Two forward forms, picked by the backbone:
 
@@ -17,7 +16,7 @@ Two forward forms, picked by the backbone:
   question but never a sibling question.
 * **Rows** (hybrid bases, e.g. Qwen3.5): the Gated DeltaNet layers are recurrent
   and ignore attention masks, so each question becomes its own causal row with the
-  state repeated. Isolation is then exact by construction. This is the path MedJev
+  state repeated. Isolation is then exact by construction. This is the path InsureJev
   actually trains and serves on; the packed path is kept so an attention-only base
   still works.
 
@@ -38,14 +37,14 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 # adapter is what gives them meaning.
 SPECIAL = ["<|fim_prefix|>", "<|fim_middle|>", "<|box_start|>", "<|box_end|>", "<|fim_suffix|>"]
 
-# MedJev's state budget. 2,048 keeps 99% of notes whole for ~6% more compute than
+# InsureJev's state budget. 2,048 keeps 99% of notes whole for ~6% more compute than
 # 1,024 (which keeps 85%) — the cap only binds on the tail of the length
 # distribution, so the cost is mean(min(note_len, cap)), not cap. Beyond 2,048 the
 # measured gain is nil, and truncating from the tail rather than the head is far
 # worse. See docs/state_budget.md.
 #
 # MAX_BRANCH is the state+branch TOTAL, not the branch alone (see the check in
-# `encode`). MedJev's longest question branch is 144 tokens.
+# `encode`). The current appeal schema's longest branch fits within this budget.
 MAX_STATE, MAX_BRANCH = 2048, 2560
 
 OPT_NONE, OPT_DECIDE = -1, -2   # values of enc["opt"]: state/instruction tokens, and <decide>
@@ -344,7 +343,7 @@ class DecisionModel(nn.Module):
     @torch.no_grad()
     def probs_and_prefix(self, enc):
         """One pass that also returns the reusable state prefix, so a cache miss costs
-        a single forward pass rather than two. This is MedJev's serving and
+        a single forward pass rather than two. This is InsureJev's serving and
         evaluation path: the state is encoded once per record however many questions
         it carries."""
         from transformers import DynamicCache

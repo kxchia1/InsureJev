@@ -1,14 +1,14 @@
-"""Score a MedJev checkpoint on a split, in the same shape as the rule baseline
+"""Score an InsureJev checkpoint on a split, in the same shape as the rule baseline
 report so the three systems are directly comparable.
 
-    python -m insurejev.evaluate --run runs/medjev-0.8b --split development
-    python -m insurejev.evaluate --run runs/medjev-0.8b --split test --allow-test
+    python -m insurejev.evaluate --run runs/insurejev-0.8b --split development
+    python -m insurejev.evaluate --run runs/insurejev-0.8b --split test --allow-test
 
 Inference uses the serving path, not the training path: the state is encoded
 once per record and every question branch reads it from the KV/recurrent cache
 (`DecisionModel.probs_and_prefix`). On this hybrid backbone the training path
-re-runs the state for each of the ~9 questions, so the served cost is roughly a
-ninth of it — that is where "one model call answers all 11 variables" comes
+re-runs the state for each question, so the served cost is substantially lower
+than the training path — that is where one model call answers all variables
 from, and `latency_ms` below measures exactly that per-record call.
 
 The report carries `majority_class` per question, which is the floor any claim

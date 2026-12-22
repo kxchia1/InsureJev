@@ -1,0 +1,40 @@
+{
+  "model": "LOCAL_MODEL_CACHE/.cache/huggingface/hub/models--Qwen--Qwen3.5-0.8B-Base/snapshots/dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68",
+  "split": "test",
+  "readout": "zero-shot next-token letter logits",
+  "records": 9723,
+  "questions": 19446,
+  "micro_accuracy": 0.6338,
+  "brier": 0.5268,
+  "by_type": {
+    "choice": {
+      "questions": 1,
+      "n": 9723,
+      "micro_accuracy": 0.8011
+    },
+    "noul": {
+      "questions": 1,
+      "n": 9723,
+      "micro_accuracy": 0.4664
+    }
+  },
+  "by_question": {
+    "appeal_type": {
+      "type": "choice",
+      "n": 9723,
+      "accuracy": 0.8011,
+      "majority_class": 0.7833,
+      "brier": 0.4466
+    },
+    "decision": {
+      "type": "noul",
+      "n": 9723,
+      "accuracy": 0.4664,
+      "majority_class": 0.5381,
+      "brier": 0.6069
+    }
+  },
+  "max_note_tokens": 2048,
+  "device": "mps",
+  "wall_seconds": 2896.6
+}
