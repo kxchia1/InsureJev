@@ -147,6 +147,52 @@ caffeinate -dimsu .venv/bin/python -m insurejev.base_probe \
 Transformers will reuse the local Hugging Face cache automatically. A local
 model directory can also be supplied.
 
+## Example
+
+Here is a concrete example from the test set where the model reads the appeal text once and returns a probability distribution for each typed question.
+
+Input text:
+
+```text
+A 67-year-old male enrollee has requested reimbursement for inpatient stay
+provided from 1/02/19 through 1/03/19. The Health Insurer has denied this
+request and reported that the services at issue were not medically necessary
+for the treatment of the enrollees medical condition.
+
+patient did not present with hemodynamic instability, renal failure, severe
+obstruction, sepsis or unstable medical problems
+```
+
+Actual output:
+
+```jsonl
+{
+  "qid": "decision",
+  "type": "noul",
+  "gold": "false",
+  "pred": "false",
+  "probs": {
+    "false": 0.979699,
+    "true": 0.020301
+  }
+}
+{
+  "qid": "appeal_type",
+  "type": "choice",
+  "gold": "Medical Necessity",
+  "pred": "Medical Necessity",
+  "probs": {
+    "Medical Necessity": 0.999457,
+    "Experimental/Investigational": 0.000229,
+    "Formulary Exception": 0.0,
+    "Urgent Care": 0.000314
+  }
+}
+```
+
+Both predictions match the held-out labels for this record. The probabilities
+are model outputs, not calibrated guarantees of correctness.
+
 ## TF-IDF baseline
 
 The TF-IDF baseline uses only `state` text from `train.jsonl`. It fits a separate
