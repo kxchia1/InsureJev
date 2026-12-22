@@ -1,5 +1,5 @@
 {
-  "model": "LOCAL_MODEL_CACHE/.cache/huggingface/hub/models--Qwen--Qwen3.5-0.8B-Base/snapshots/dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68",
+  "model": "Qwen/Qwen3.5-0.8B-Base",
   "split": "test",
   "readout": "zero-shot next-token letter logits",
   "records": 9723,
